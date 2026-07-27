@@ -4,80 +4,41 @@ import { Quote, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 
 const testimonials = [
   {
-    id: 1,
-    name: 'Sarah Chen',
-    role: 'Senior Engineer',
-    company: 'Stripe',
-    avatar: 'SC',
-    color: 'from-violet-500 to-indigo-500',
-    quote:
-      'CodeFlow completely changed how our team onboards new engineers. What used to take weeks of code reading now takes hours. The flowchart generation alone is worth 10x the price.',
+    id: 1, name: 'Sarah Chen', role: 'Senior Engineer', company: 'Stripe', avatar: 'SC',
+    color: '#7c3aed',
+    quote: 'CodeFlow completely changed how our team onboards new engineers. What used to take weeks of code reading now takes hours. The flowchart generation alone is worth 10x the price.',
     stars: 5,
   },
   {
-    id: 2,
-    name: 'Marcus Rivera',
-    role: 'Tech Lead',
-    company: 'Vercel',
-    avatar: 'MR',
-    color: 'from-cyan-500 to-blue-500',
-    quote:
-      'I use CodeFlow daily to review pull requests. The AI explanations catch edge cases I would have missed, and the complexity analysis has helped us ship 40% faster.',
+    id: 2, name: 'Marcus Rivera', role: 'Tech Lead', company: 'Vercel', avatar: 'MR',
+    color: '#22d3ee',
+    quote: 'I use CodeFlow daily to review pull requests. The AI explanations catch edge cases I would have missed, and the complexity analysis has helped us ship 40% faster.',
     stars: 5,
   },
   {
-    id: 3,
-    name: 'Aria Patel',
-    role: 'Full-Stack Developer',
-    company: 'Linear',
-    avatar: 'AP',
-    color: 'from-emerald-500 to-teal-500',
-    quote:
-      'As someone who contributes to open source, CodeFlow is invaluable. I can understand any unfamiliar codebase in minutes instead of hours. The dependency maps are gorgeous.',
+    id: 3, name: 'Aria Patel', role: 'Full-Stack Developer', company: 'Linear', avatar: 'AP',
+    color: '#10b981',
+    quote: 'As someone who contributes to open source, CodeFlow is invaluable. I can understand any unfamiliar codebase in minutes instead of hours. The dependency maps are gorgeous.',
     stars: 5,
   },
   {
-    id: 4,
-    name: "James O'Connor",
-    role: 'CTO',
-    company: 'Raycast',
-    avatar: 'JO',
-    color: 'from-amber-500 to-orange-500',
-    quote:
-      'We rolled CodeFlow out to our entire engineering org. The security analysis has already caught three critical vulnerabilities before they reached production. Incredible tool.',
+    id: 4, name: "James O'Connor", role: 'CTO', company: 'Raycast', avatar: 'JO',
+    color: '#f59e0b',
+    quote: 'We rolled CodeFlow out to our entire engineering org. The security analysis has already caught three critical vulnerabilities before they reached production.',
     stars: 5,
   },
   {
-    id: 5,
-    name: 'Yuki Tanaka',
-    role: 'Staff Engineer',
-    company: 'Figma',
-    avatar: 'YT',
-    color: 'from-pink-500 to-rose-500',
-    quote:
-      "The AI Tutor feature is a game-changer for learning. I went from struggling with Rust's borrow checker to confidently writing production code in just two weeks.",
+    id: 5, name: 'Yuki Tanaka', role: 'Staff Engineer', company: 'Figma', avatar: 'YT',
+    color: '#ec4899',
+    quote: "The AI Tutor feature is a game-changer for learning. I went from struggling with Rust's borrow checker to confidently writing production code in just two weeks.",
     stars: 5,
   },
 ];
 
 const slideVariants = {
-  enter: (direction) => ({
-    x: direction > 0 ? 300 : -300,
-    opacity: 0,
-    scale: 0.95,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    scale: 1,
-    transition: { type: 'spring', stiffness: 100, damping: 18 },
-  },
-  exit: (direction) => ({
-    x: direction > 0 ? -300 : 300,
-    opacity: 0,
-    scale: 0.95,
-    transition: { type: 'spring', stiffness: 100, damping: 18 },
-  }),
+  enter: (direction) => ({ x: direction > 0 ? 280 : -280, opacity: 0, scale: 0.96 }),
+  center: { x: 0, opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 100, damping: 20 } },
+  exit: (direction) => ({ x: direction > 0 ? -280 : 280, opacity: 0, scale: 0.96, transition: { type: 'spring', stiffness: 100, damping: 20 } }),
 };
 
 export default function Testimonials() {
@@ -86,12 +47,9 @@ export default function Testimonials() {
 
   const index = ((page % testimonials.length) + testimonials.length) % testimonials.length;
 
-  const paginate = useCallback(
-    (newDirection) => {
-      setPage(([prev]) => [prev + newDirection, newDirection]);
-    },
-    [],
-  );
+  const paginate = useCallback((newDirection) => {
+    setPage(([prev]) => [prev + newDirection, newDirection]);
+  }, []);
 
   useEffect(() => {
     if (paused) return;
@@ -102,109 +60,71 @@ export default function Testimonials() {
   const current = testimonials[index];
 
   return (
-    <section className="relative overflow-hidden bg-[#0a0a0f] py-20 md:py-28 lg:py-36">
-      {/* Background */}
+    <section className="relative overflow-hidden py-24 md:py-32 lg:py-40" style={{ background: '#050508' }}>
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+
       <div className="pointer-events-none absolute inset-0">
-        <div
-          className="absolute top-[40%] left-[50%] h-[400px] w-[500px] -translate-x-1/2 rounded-full opacity-[0.06] blur-[140px] md:h-[500px] md:w-[700px]"
-          style={{ background: 'radial-gradient(circle, #7c3aed 0%, transparent 70%)' }}
-        />
+        <div className="absolute top-[40%] left-[50%] h-[500px] w-[700px] -translate-x-1/2 rounded-full opacity-[0.05] blur-[140px]"
+          style={{ background: 'radial-gradient(circle, #7c3aed 0%, transparent 70%)' }} />
       </div>
 
       <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6">
-        {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ type: 'spring', stiffness: 80 }}
-          className="mb-10 text-center md:mb-16"
+          className="mb-14 text-center md:mb-20"
         >
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-4 py-1.5 text-xs font-medium text-violet-300">
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-wider"
+            style={{ borderColor: 'rgba(124,58,237,0.2)', background: 'rgba(124,58,237,0.08)', color: '#c4b5fd' }}>
             Testimonials
           </span>
-          <h2 className="mb-3 text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl md:mb-4 md:text-5xl">
+          <h2 className="mb-4 text-3xl font-bold tracking-tight text-slate-100 sm:text-4xl md:text-5xl" style={{ fontFamily: 'Outfit, sans-serif' }}>
             Loved by{' '}
-            <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-              developers
-            </span>
+            <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">developers</span>
           </h2>
-          <p className="mx-auto max-w-xl text-sm text-slate-400 sm:text-base md:text-lg">
+          <p className="mx-auto max-w-xl text-base text-slate-400 sm:text-lg">
             Join thousands of engineers who ship better code, faster.
           </p>
         </motion.div>
 
         {/* Carousel */}
-        <div
-          className="relative"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          {/* Navigation arrows */}
-          <button
-            onClick={() => paginate(-1)}
-            className="absolute top-1/2 -left-2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] p-2 text-slate-400 backdrop-blur-sm transition-all hover:border-white/[0.15] hover:text-white md:-left-14 md:flex"
-          >
+        <div className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          <button onClick={() => paginate(-1)}
+            className="absolute top-1/2 z-20 -translate-y-1/2 hidden md:flex items-center justify-center rounded-full p-3 text-slate-400 transition-all hover:text-white"
+            style={{ left: '-52px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(8px)' }}>
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <button
-            onClick={() => paginate(1)}
-            className="absolute top-1/2 -right-2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] p-2 text-slate-400 backdrop-blur-sm transition-all hover:border-white/[0.15] hover:text-white md:-right-14 md:flex"
-          >
+          <button onClick={() => paginate(1)}
+            className="absolute top-1/2 z-20 -translate-y-1/2 hidden md:flex items-center justify-center rounded-full p-3 text-slate-400 transition-all hover:text-white"
+            style={{ right: '-52px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(8px)' }}>
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          {/* Card with rotating gradient border */}
-          <div className="relative min-h-[280px] overflow-hidden sm:min-h-[300px]">
+          <div className="relative overflow-hidden">
             <AnimatePresence custom={direction} mode="wait">
-              <motion.div
-                key={page}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="absolute inset-0"
-              >
-                {/* Rotating gradient border wrapper */}
-                <div className="rotating-border-wrapper relative rounded-2xl p-[2px]">
-                  {/* Spinning gradient pseudo-element */}
-                  <div
-                    className="absolute inset-0 rounded-2xl animate-spin-slow"
-                    style={{
-                      background: 'conic-gradient(from 0deg, #7c3aed, #22d3ee, transparent, transparent, #7c3aed)',
-                      opacity: 0.6,
-                    }}
-                  />
-                  {/* Inner card content */}
-                  <div className="relative rounded-2xl border border-white/[0.04] bg-[#0a0a0f] p-6 sm:p-8 md:p-12">
-                    {/* Quote icon */}
-                    <Quote className="mb-4 h-8 w-8 text-violet-500/30 sm:mb-6 sm:h-10 sm:w-10" />
-
-                    {/* Stars */}
-                    <div className="mb-4 flex gap-1 sm:mb-6">
+              <motion.div key={page} custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit" className="w-full">
+                <div className="relative rounded-2xl p-[1.5px] overflow-hidden">
+                  <div className="absolute inset-0 rounded-2xl" style={{ background: 'conic-gradient(from 0deg, #7c3aed, #22d3ee, transparent, transparent, #7c3aed)', opacity: 0.4, animation: 'spin-slow 6s linear infinite' }} />
+                  <div className="relative rounded-2xl p-6 sm:p-8 md:p-10 overflow-hidden" style={{ background: '#0a0a12', border: '1px solid rgba(255,255,255,0.04)' }}>
+                    <Quote className="mb-4 h-8 w-8 sm:h-9 sm:w-9" style={{ color: `${current.color}40` }} />
+                    <div className="mb-4 flex gap-1">
                       {Array.from({ length: current.stars }).map((_, i) => (
-                        <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400 sm:h-4 sm:w-4" />
+                        <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
-
-                    {/* Quote text */}
-                    <p className="mb-6 text-sm leading-relaxed text-slate-300 italic sm:mb-8 sm:text-lg md:text-xl">
+                    <p className="mb-6 text-sm leading-relaxed text-slate-300 italic sm:text-base md:text-lg text-safe">
                       &ldquo;{current.quote}&rdquo;
                     </p>
-
-                    {/* Author */}
-                    <div className="flex items-center gap-3 sm:gap-4">
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${current.color} text-xs font-bold text-white shadow-lg sm:h-12 sm:w-12 sm:text-sm`}
-                      >
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full text-sm font-bold text-white shadow-lg flex-shrink-0"
+                        style={{ background: current.color, boxShadow: `0 4px 16px ${current.color}40` }}>
                         {current.avatar}
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-100 sm:text-base">{current.name}</p>
-                        <p className="text-xs text-slate-400 sm:text-sm">
-                          {current.role} at {current.company}
-                        </p>
+                        <p className="text-base font-semibold text-slate-100">{current.name}</p>
+                        <p className="text-sm text-slate-400">{current.role} at <span className="text-slate-300">{current.company}</span></p>
                       </div>
                     </div>
                   </div>
@@ -214,32 +134,27 @@ export default function Testimonials() {
           </div>
 
           {/* Dot indicators */}
-          <div className="mt-6 flex justify-center gap-2 sm:mt-8">
+          <div className="mt-8 flex justify-center gap-2">
             {testimonials.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setPage([i, i > index ? 1 : -1])}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  i === index
-                    ? 'w-8 bg-gradient-to-r from-violet-500 to-cyan-400'
-                    : 'w-2 bg-white/10 hover:bg-white/20'
-                }`}
-              />
+              <button key={i} onClick={() => setPage([i, i > index ? 1 : -1])}
+                className="h-2 rounded-full transition-all duration-300"
+                style={{
+                  width: i === index ? '32px' : '8px',
+                  background: i === index ? 'linear-gradient(90deg, #7c3aed, #22d3ee)' : 'rgba(255,255,255,0.1)',
+                }} />
             ))}
           </div>
 
-          {/* Mobile swipe hint */}
-          <div className="mt-4 flex justify-center gap-3 md:hidden">
-            <button
-              onClick={() => paginate(-1)}
-              className="rounded-full border border-white/[0.08] bg-white/[0.03] p-2 text-slate-400 transition-all hover:text-white"
-            >
+          {/* Mobile navigation */}
+          <div className="mt-5 flex justify-center gap-3 md:hidden">
+            <button onClick={() => paginate(-1)}
+              className="rounded-full p-2.5 text-slate-400 transition-all hover:text-white"
+              style={{ border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)' }}>
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <button
-              onClick={() => paginate(1)}
-              className="rounded-full border border-white/[0.08] bg-white/[0.03] p-2 text-slate-400 transition-all hover:text-white"
-            >
+            <button onClick={() => paginate(1)}
+              className="rounded-full p-2.5 text-slate-400 transition-all hover:text-white"
+              style={{ border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)' }}>
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>

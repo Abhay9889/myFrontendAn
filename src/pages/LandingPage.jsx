@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
+import StarfieldCanvas from '../components/landing/StarfieldCanvas.jsx';
+import AtmosphereLayer from '../components/landing/AtmosphereLayer.jsx';
 import Hero from '../components/landing/Hero.jsx';
 import Features from '../components/landing/Features.jsx';
 import InteractiveDemo from '../components/landing/InteractiveDemo.jsx';
@@ -24,32 +26,40 @@ export default function LandingPage() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.45 }}
+      style={{ background: '#050508' }}
     >
-      {/* Scroll Timeline — vertical line with animated ball */}
+      {/* ── Atmosphere layers (fixed, behind everything) ── */}
+      <StarfieldCanvas />
+      <AtmosphereLayer />
+
+      {/* ── Scroll Timeline ── */}
       <ScrollTimeline />
 
-      <div id="hero">
-        <Hero />
-      </div>
-      <div className="section-divider" />
-      <div id="features">
-        <Features />
-      </div>
-      <div className="section-divider" />
-      <div id="demo">
-        <InteractiveDemo />
-      </div>
-      <div className="section-divider" />
-      <div id="testimonials">
-        <Testimonials />
-      </div>
-      <div className="section-divider" />
-      <div id="pricing">
-        <Pricing />
-      </div>
-      <div className="section-divider" />
-      <div id="footer">
-        <Footer />
+      {/* ── Page Sections ── */}
+      <div className="relative z-10">
+        <div id="hero">
+          <Hero />
+        </div>
+        <div className="section-divider" />
+        <div id="features">
+          <Features />
+        </div>
+        <div className="section-divider" />
+        <div id="demo">
+          <InteractiveDemo />
+        </div>
+        <div className="section-divider" />
+        <div id="testimonials">
+          <Testimonials />
+        </div>
+        <div className="section-divider" />
+        <div>
+          <Pricing />
+        </div>
+        <div className="section-divider" />
+        <div id="footer">
+          <Footer />
+        </div>
       </div>
 
       {/* Back to top */}
@@ -61,8 +71,26 @@ export default function LandingPage() {
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           className="back-to-top"
           aria-label="Back to top"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            zIndex: 50,
+            width: '44px',
+            height: '44px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: '12px',
+            background: 'rgba(124,58,237,0.15)',
+            border: '1px solid rgba(124,58,237,0.3)',
+            color: '#a78bfa',
+            backdropFilter: 'blur(12px)',
+            cursor: 'pointer',
+            transition: 'all 0.3s',
+          }}
         >
-          <ChevronUp />
+          <ChevronUp size={20} />
         </motion.button>
       )}
     </motion.main>

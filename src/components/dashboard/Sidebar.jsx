@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Home, FolderKanban, BarChart3, FileText, Users, Settings,
-  ChevronLeft, ChevronRight, X, Menu, LogOut, Plus, User, Mail, Shield, Clock
+  ChevronLeft, ChevronRight, X, Menu, LogOut, Plus, User, Mail, Shield, Clock,
+  GraduationCap, Building2, Wifi, WifiOff
 } from 'lucide-react';
 import AnimatedTrishul from '../common/AnimatedTrishul.jsx';
 import useAppStore from '../../store/appStore.js';
@@ -22,9 +23,14 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { sidebarCollapsed, toggleSidebar, sidebarMobileOpen, toggleSidebarMobile, analysisHistory } = useAppStore();
-  const { user, logout } = useAuthStore();
+  const { user, logout, backendOnline, checkBackend } = useAuthStore();
   const [showProfile, setShowProfile] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
+
+  // Check backend status on mount
+  useEffect(() => {
+    checkBackend();
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -66,13 +72,14 @@ export default function Sidebar() {
     return date.toLocaleDateString();
   };
 
-  const userInitial = user?.username?.charAt(0)?.toUpperCase() || 'U';
+  const userInitial = (user?.name || user?.username)?.charAt(0)?.toUpperCase() || 'U';
 
   return (
     <>
       {/* Mobile hamburger button */}
       <button
         onClick={toggleSidebarMobile}
+        aria-label={sidebarMobileOpen ? 'Close sidebar' : 'Open sidebar'}
         className="fixed top-4 left-4 z-50 flex h-10 w-10 items-center justify-center rounded-lg bg-white/[0.05] text-slate-400 backdrop-blur-xl transition-colors hover:bg-white/[0.1] hover:text-white md:hidden"
         style={{ border: '1px solid rgba(255,255,255,0.06)' }}
       >
@@ -199,7 +206,7 @@ export default function Sidebar() {
                 className="flex-1 min-w-0"
               >
                 <p className="truncate text-sm font-medium text-white">
-                  {user?.username || 'User'}
+                  {user?.name || user?.username || 'User'}
                 </p>
                 <p className="truncate text-xs text-slate-500">
                   {user?.email || 'user@codeflow.ai'}
@@ -236,6 +243,7 @@ export default function Sidebar() {
         <div className="hidden border-t border-white/[0.06] p-2 md:block">
           <button
             onClick={toggleSidebar}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className="sidebar-collapse-btn flex w-full items-center justify-center rounded-lg p-2.5 text-slate-300 transition-all"
           >
             {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
@@ -281,8 +289,13 @@ export default function Sidebar() {
                 >
                   {userInitial}
                 </div>
-                <h3 className="text-xl font-bold text-white">{user?.username || 'User'}</h3>
+                <h3 className="text-xl font-bold text-white">{user?.name || user?.username || 'User'}</h3>
                 <p className="text-sm text-slate-500">{user?.email || 'user@codeflow.ai'}</p>
+                {user?.role && (
+                  <span className="mt-1 inline-block rounded-full bg-violet-500/15 px-2.5 py-0.5 text-xs font-medium text-violet-300">
+                    {user.role}
+                  </span>
+                )}
               </div>
 
               {/* Profile details */}
@@ -290,8 +303,8 @@ export default function Sidebar() {
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <User size={16} className="text-violet-400" />
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-wider">Username</p>
-                    <p className="text-sm text-white">{user?.username || 'N/A'}</p>
+                    <p className="text-[10px] text-slate-500 uppercase tracking-wider">Name</p>
+                    <p className="text-sm text-white">{user?.name || user?.username || 'N/A'}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
@@ -301,18 +314,38 @@ export default function Sidebar() {
                     <p className="text-sm text-white">{user?.email || 'N/A'}</p>
                   </div>
                 </div>
+                {user?.branch && (
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                    <GraduationCap size={16} className="text-amber-400" />
+                    <div>
+                      <p className="text-[10px] text-slate-500 uppercase tracking-wider">Branch</p>
+                      <p className="text-sm text-white">{user.branch}</p>
+                    </div>
+                  </div>
+                )}
+                {user?.collegeName && (
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                    <Building2 size={16} className="text-pink-400" />
+                    <div>
+                      <p className="text-[10px] text-slate-500 uppercase tracking-wider">College</p>
+                      <p className="text-sm text-white">{user.collegeName}</p>
+                    </div>
+                  </div>
+                )}
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <Shield size={16} className="text-emerald-400" />
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-wider">Account Type</p>
-                    <p className="text-sm text-white">Free Tier</p>
+                    <p className="text-[10px] text-slate-500 uppercase tracking-wider">Role</p>
+                    <p className="text-sm text-white">{user?.role || 'STUDENT'}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                  <Clock size={16} className="text-amber-400" />
+                <div className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${backendOnline ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-amber-500/5 border-amber-500/20'}`}>
+                  {backendOnline ? <Wifi size={16} className="text-emerald-400" /> : <WifiOff size={16} className="text-amber-400" />}
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-wider">Member Since</p>
-                    <p className="text-sm text-white">{user?.id ? new Date(user.id).toLocaleDateString() : 'N/A'}</p>
+                    <p className="text-[10px] text-slate-500 uppercase tracking-wider">Server Status</p>
+                    <p className={`text-sm ${backendOnline ? 'text-emerald-400' : 'text-amber-400'}`}>
+                      {backendOnline === null ? 'Checking...' : backendOnline ? 'Online' : 'Offline Mode'}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -384,10 +417,10 @@ export default function Sidebar() {
                         </div>
                         <span className="text-[10px] text-slate-600">{formatTimestamp(entry.timestamp)}</span>
                       </div>
-                      <pre className="text-[11px] text-slate-500 font-mono leading-relaxed whitespace-pre-wrap max-h-16 overflow-hidden mb-2">
+                      <pre className="text-[11px] text-slate-500 font-mono leading-relaxed whitespace-pre-wrap overflow-hidden mb-2" style={{ maxHeight: '4rem', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
                         {entry.code?.substring(0, 200) || 'No code'}
                       </pre>
-                      <p className="text-xs text-slate-400 truncate">{entry.summary}</p>
+                      <p className="text-xs text-slate-400 truncate text-safe">{entry.summary}</p>
                     </motion.div>
                   ))}
                 </div>

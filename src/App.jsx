@@ -4,7 +4,6 @@ import LandingPage from './pages/LandingPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ResultsWorkspace from './pages/ResultsWorkspace.jsx';
-import CursorGlow from './components/common/CursorGlow.jsx';
 import useAuthStore from './store/authStore.js';
 
 function ProtectedRoute({ children }) {
@@ -18,7 +17,6 @@ function ProtectedRoute({ children }) {
 export default function App() {
   return (
     <BrowserRouter>
-      <CursorGlow />
       <AnimatePresence mode="wait">
         <Routes>
           <Route path="/" element={<LandingPage />} />

@@ -1,28 +1,29 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, ArrowLeft, LogIn, UserPlus, Loader2 } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, ArrowLeft, LogIn, UserPlus, Loader2, Shield, Zap, GitBranch, Building2, GraduationCap, Wifi, WifiOff } from 'lucide-react';
 import AnimatedTrishul from '../components/common/AnimatedTrishul.jsx';
-import trishulImg from '../assets/trishul.jpg';
 import useAuthStore from '../store/authStore.js';
+
+const featurePills = [
+  { icon: GitBranch, label: 'Flowcharts' },
+  { icon: Zap, label: 'AI Analysis' },
+  { icon: Shield, label: 'Security Scan' },
+];
 
 export default function AuthPage() {
   const navigate = useNavigate();
-  const { login, register, googleLogin, isLoading, error, clearError, isAuthenticated } = useAuthStore();
+  const { login, register, googleLogin, isLoading, error, clearError, isAuthenticated, backendOnline, checkBackend } = useAuthStore();
 
-  // Google Sign-In configuration
   const GOOGLE_CLIENT_ID = '33640200163-uiu3cs2ndgo2p1ejn6np2m43rd5qks5l.apps.googleusercontent.com';
 
   const handleGoogleResponse = useCallback(async (response) => {
     if (response.credential) {
       const success = await googleLogin(response.credential);
-      if (success) {
-        navigate('/dashboard');
-      }
+      if (success) navigate('/dashboard');
     }
   }, [googleLogin, navigate]);
 
-  // Initialize Google Identity Services
   useEffect(() => {
     const initGoogle = () => {
       if (window.google?.accounts?.id) {
@@ -32,19 +33,20 @@ export default function AuthPage() {
         });
       }
     };
-    // GIS script may load after component mount
     if (window.google?.accounts?.id) {
       initGoogle();
     } else {
       const timer = setInterval(() => {
-        if (window.google?.accounts?.id) {
-          initGoogle();
-          clearInterval(timer);
-        }
+        if (window.google?.accounts?.id) { initGoogle(); clearInterval(timer); }
       }, 100);
       return () => clearInterval(timer);
     }
   }, [handleGoogleResponse]);
+
+  // Check backend connectivity on mount
+  useEffect(() => {
+    checkBackend();
+  }, []);
 
   const handleGoogleClick = () => {
     if (window.google?.accounts?.id) {
@@ -57,9 +59,11 @@ export default function AuthPage() {
 
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState('');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [branch, setBranch] = useState('');
+  const [collegeName, setCollegeName] = useState('');
   const [shakeError, setShakeError] = useState(false);
 
   useEffect(() => {
@@ -79,13 +83,11 @@ export default function AuthPage() {
     clearError();
     let success;
     if (isSignUp) {
-      success = await register(username, email, password);
+      success = await register(name, email, password, branch, collegeName);
     } else {
-      success = await login(username, password);
+      success = await login(email, password);
     }
-    if (success) {
-      navigate('/dashboard');
-    }
+    if (success) navigate('/dashboard');
   };
 
   const toggleMode = () => {
@@ -94,54 +96,57 @@ export default function AuthPage() {
     setPassword('');
   };
 
-  // Floating code snippets for right side decoration
-  const codeSnippets = [
-    { text: 'const analyze = (ast) => {', x: '10%', y: '15%', delay: 0 },
-    { text: 'fn traverse(&self) -> Node', x: '60%', y: '20%', delay: 0.5 },
-    { text: 'complexity: O(n log n)', x: '15%', y: '75%', delay: 1 },
-    { text: 'graph.toFlowchart()', x: '55%', y: '80%', delay: 1.5 },
-  ];
-
   return (
     <div className="relative flex min-h-screen overflow-hidden" style={{ background: '#0a0a0f' }}>
-      {/* ═══════════════ LEFT SIDE — AUTH FORM ═══════════════ */}
-      <div className="auth-split-left w-full lg:w-1/2">
-        {/* Ambient gradient blobs */}
-        <div className="pointer-events-none absolute inset-0">
-          <div
-            className="absolute rounded-full blur-[150px]"
-            style={{ top: '-15%', left: '15%', width: '500px', height: '500px', background: 'radial-gradient(circle, #7c3aed 0%, transparent 70%)', opacity: 0.1 }}
-          />
-          <div
-            className="absolute rounded-full blur-[120px]"
-            style={{ bottom: '-10%', right: '10%', width: '400px', height: '400px', background: 'radial-gradient(circle, #22d3ee 0%, transparent 70%)', opacity: 0.07 }}
-          />
-        </div>
 
+      {/* ═══ LEFT SIDE — AUTH FORM ═══ */}
+      <div className="flex w-full flex-col items-center justify-center min-h-screen min-h-dvh px-4 py-10 relative z-10 lg:w-1/2">
+        {/* Ambient blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute rounded-full blur-[150px]" style={{ top: '-15%', left: '15%', width: '500px', height: '500px', background: 'radial-gradient(circle, #7c3aed 0%, transparent 70%)', opacity: 0.1 }} />
+          <div className="absolute rounded-full blur-[120px]" style={{ bottom: '-10%', right: '10%', width: '400px', height: '400px', background: 'radial-gradient(circle, #22d3ee 0%, transparent 70%)', opacity: 0.07 }} />
+        </div>
         {/* Grid overlay */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
-          }}
-        />
+        <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
 
         {/* Back to Home */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="fixed top-6 left-6 z-50"
+          className="absolute top-6 left-6"
         >
-          <Link
-            to="/"
-            className="flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-white"
-            style={{ cursor: 'pointer' }}
-          >
+          <Link to="/" className="flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-white">
             <ArrowLeft size={16} />
             <span>Back to Home</span>
           </Link>
+        </motion.div>
+
+        {/* Backend Status Indicator */}
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+          className="absolute top-6 right-6"
+        >
+          <div className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur-sm border transition-all ${
+            backendOnline === null
+              ? 'border-slate-700 bg-slate-800/50 text-slate-400'
+              : backendOnline
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+          }`}>
+            {backendOnline === null ? (
+              <Loader2 size={12} className="animate-spin" />
+            ) : backendOnline ? (
+              <Wifi size={12} />
+            ) : (
+              <WifiOff size={12} />
+            )}
+            <span>
+              {backendOnline === null ? 'Checking...' : backendOnline ? 'Server Online' : 'Offline Mode'}
+            </span>
+          </div>
         </motion.div>
 
         {/* Auth Card */}
@@ -149,16 +154,17 @@ export default function AuthPage() {
           initial={{ opacity: 0, y: 30, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
-          className={`auth-card w-full max-w-md p-8 sm:p-10 ${shakeError ? 'animate-shake' : ''}`}
+          className={`auth-card w-full max-w-md ${shakeError ? 'animate-shake' : ''}`}
+          style={{ padding: 'clamp(28px, 5vw, 40px)' }}
         >
           {/* Logo */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="mb-8 flex flex-col items-center gap-3"
+            className="mb-7 flex flex-col items-center gap-3"
           >
-            <AnimatedTrishul size={48} />
+            <AnimatedTrishul size={44} />
             <div className="text-center">
               <h1 className="text-2xl font-bold text-white">
                 Code<span className="gradient-text-static">Flow</span>
@@ -174,9 +180,7 @@ export default function AuthPage() {
             <button
               onClick={() => { if (isSignUp) toggleMode(); }}
               className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-all duration-300 ${
-                !isSignUp
-                  ? 'bg-violet-500/15 text-violet-300 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'
+                !isSignUp ? 'bg-violet-500/15 text-violet-300 shadow-sm' : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'
               }`}
               style={{ cursor: 'pointer' }}
             >
@@ -185,9 +189,7 @@ export default function AuthPage() {
             <button
               onClick={() => { if (!isSignUp) toggleMode(); }}
               className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-all duration-300 ${
-                isSignUp
-                  ? 'bg-violet-500/15 text-violet-300 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'
+                isSignUp ? 'bg-violet-500/15 text-violet-300 shadow-sm' : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'
               }`}
               style={{ cursor: 'pointer' }}
             >
@@ -218,23 +220,9 @@ export default function AuthPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: isSignUp ? -20 : 20 }}
                 transition={{ duration: 0.25 }}
-                className="space-y-4"
+                className="space-y-3"
               >
-                {/* Username */}
-                <div className="relative">
-                  <User size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type="text"
-                    placeholder="Username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="input-field"
-                    required
-                    autoComplete="username"
-                  />
-                </div>
-
-                {/* Email (signup only) */}
+                {/* Name (signup only) */}
                 {isSignUp && (
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
@@ -242,18 +230,32 @@ export default function AuthPage() {
                     exit={{ opacity: 0, height: 0 }}
                     className="relative overflow-hidden"
                   >
-                    <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" style={{ zIndex: 1 }} />
+                    <User size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" style={{ zIndex: 1 }} />
                     <input
-                      type="email"
-                      placeholder="Email address"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      type="text"
+                      placeholder="Full Name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       className="input-field"
                       required={isSignUp}
-                      autoComplete="email"
+                      autoComplete="name"
                     />
                   </motion.div>
                 )}
+
+                {/* Email */}
+                <div className="relative">
+                  <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+                  <input
+                    type="email"
+                    placeholder="Email address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="input-field"
+                    required
+                    autoComplete="email"
+                  />
+                </div>
 
                 {/* Password */}
                 <div className="relative">
@@ -278,6 +280,44 @@ export default function AuthPage() {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
+
+                {/* Additional signup fields */}
+                {isSignUp && (
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="grid grid-cols-2 gap-3 overflow-hidden"
+                    >
+                      {/* Branch */}
+                      <div className="relative">
+                        <GraduationCap size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+                        <input
+                          type="text"
+                          placeholder="Branch (e.g. CSE)"
+                          value={branch}
+                          onChange={(e) => setBranch(e.target.value)}
+                          className="input-field"
+                          autoComplete="off"
+                        />
+                      </div>
+
+                      {/* College Name */}
+                      <div className="relative">
+                        <Building2 size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+                        <input
+                          type="text"
+                          placeholder="College Name"
+                          value={collegeName}
+                          onChange={(e) => setCollegeName(e.target.value)}
+                          className="input-field"
+                          autoComplete="organization"
+                        />
+                      </div>
+                    </motion.div>
+                  </>
+                )}
               </motion.div>
             </AnimatePresence>
 
@@ -286,7 +326,7 @@ export default function AuthPage() {
               type="submit"
               disabled={isLoading}
               className="btn-primary w-full justify-center py-3.5 text-base"
-              style={{ marginTop: '24px', cursor: 'pointer' }}
+              style={{ marginTop: '20px', cursor: 'pointer' }}
             >
               {isLoading ? (
                 <Loader2 size={20} className="relative z-10 animate-spin" />
@@ -300,7 +340,7 @@ export default function AuthPage() {
           </form>
 
           {/* Divider */}
-          <div className="divider-text my-6">or continue with</div>
+          <div className="divider-text my-5">or continue with</div>
 
           {/* Social Login */}
           <div className="grid grid-cols-2 gap-3">
@@ -332,9 +372,11 @@ export default function AuthPage() {
           </div>
 
           {/* Bottom text */}
-          <p className="mt-6 text-center text-xs text-slate-600">
+          <p className="mt-5 text-center text-xs text-slate-600">
             {isSignUp ? (
-              <>By creating an account, you agree to our Terms of Service</>
+              <>By creating an account, you agree to our{' '}
+                <span className="text-slate-500 cursor-default">Terms of Service</span>
+              </>
             ) : (
               <>Don&apos;t have an account?{' '}
                 <button onClick={toggleMode} className="text-violet-400 transition-colors hover:text-violet-300" style={{ cursor: 'pointer' }}>
@@ -346,8 +388,8 @@ export default function AuthPage() {
         </motion.div>
       </div>
 
-      {/* ═══════════════ RIGHT SIDE — ROTATING TRISHUL ═══════════════ */}
-      <div className="auth-split-right w-1/2">
+      {/* ═══ RIGHT SIDE — DECORATIVE ═══ */}
+      <div className="hidden lg:flex w-1/2 items-center justify-center min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(124,58,237,0.05) 0%, rgba(10,10,15,1) 50%, rgba(34,211,238,0.05) 100%)' }}>
         {/* Background gradient blobs */}
         <div className="pointer-events-none absolute inset-0">
           <motion.div
@@ -365,97 +407,60 @@ export default function AuthPage() {
         </div>
 
         {/* Grid overlay */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }}
-        />
-
-        {/* Floating code snippets */}
-        {codeSnippets.map((snippet, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ 
-              opacity: [0.2, 0.5, 0.2], 
-              scale: 1, 
-              y: [0, -15, 0],
-              x: [0, 8, 0]
-            }}
-            transition={{ 
-              delay: snippet.delay, 
-              duration: 4 + i * 0.5, 
-              repeat: Infinity, 
-              ease: 'easeInOut' 
-            }}
-            className="pointer-events-none absolute"
-            style={{ left: snippet.x, top: snippet.y }}
-          >
-            <div className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-slate-600 backdrop-blur-sm">
-              {snippet.text}
-            </div>
-          </motion.div>
-        ))}
+        <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
 
         {/* Center content */}
-        <div className="relative z-10 flex flex-col items-center gap-8">
-          {/* Rotating Trishul */}
-          <div className="trishul-rotate-container">
+        <div className="relative z-10 flex flex-col items-center gap-10 px-12">
+          {/* Animated rings */}
+          <div className="relative flex items-center justify-center" style={{ width: '260px', height: '260px' }}>
+            {/* Outer ring */}
             <motion.div
-              className="trishul-3d"
-              animate={{ rotateY: 360 }}
-              transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-            >
-              <div
-                style={{
-                  width: '220px',
-                  height: '220px',
-                  borderRadius: '50%',
-                  overflow: 'hidden',
-                  border: '3px solid rgba(167,139,250,0.3)',
-                  boxShadow: '0 0 40px rgba(124,58,237,0.3), 0 0 80px rgba(34,211,238,0.15), 0 0 120px rgba(124,58,237,0.1)',
-                }}
-              >
-                <img
-                  src={trishulImg}
-                  alt="CodeFlow Trishul"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-            </motion.div>
-          </div>
+              className="absolute inset-0 rounded-full border border-violet-500/10"
+              animate={{ rotate: 360, scale: [1, 1.04, 1] }}
+              transition={{ rotate: { duration: 25, repeat: Infinity, ease: 'linear' }, scale: { duration: 5, repeat: Infinity, ease: 'easeInOut' } }}
+            />
+            {/* Middle ring */}
+            <motion.div
+              className="absolute rounded-full border border-dashed border-cyan-500/10"
+              style={{ inset: '24px' }}
+              animate={{ rotate: -360 }}
+              transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+            />
+            {/* Logo circle */}
+            <div style={{
+              width: '160px',
+              height: '160px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle at 40% 40%, rgba(124,58,237,0.15), rgba(10,10,15,0.9))',
+              border: '1px solid rgba(124,58,237,0.2)',
+              boxShadow: '0 0 60px rgba(124,58,237,0.2), 0 0 120px rgba(34,211,238,0.08)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <AnimatedTrishul size={72} />
+            </div>
 
-          {/* Decorative rings */}
-          <motion.div
-            className="pointer-events-none absolute"
-            style={{
-              width: '300px',
-              height: '300px',
-              borderRadius: '50%',
-              border: '1px solid rgba(124,58,237,0.15)',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-            }}
-            animate={{ rotate: 360, scale: [1, 1.05, 1] }}
-            transition={{ rotate: { duration: 20, repeat: Infinity, ease: 'linear' }, scale: { duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
-          />
-          <motion.div
-            className="pointer-events-none absolute"
-            style={{
-              width: '380px',
-              height: '380px',
-              borderRadius: '50%',
-              border: '1px dashed rgba(34,211,238,0.1)',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-            }}
-            animate={{ rotate: -360 }}
-            transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
-          />
+            {/* Orbiting feature pills */}
+            {featurePills.map((pill, i) => {
+              const angle = (i * 120 - 90) * (Math.PI / 180);
+              const radius = 115;
+              const x = Math.cos(angle) * radius;
+              const y = Math.sin(angle) * radius;
+              return (
+                <motion.div
+                  key={pill.label}
+                  className="absolute flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-black/60 px-3 py-1.5 text-xs font-medium text-slate-300 backdrop-blur-sm"
+                  style={{ left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)`, transform: 'translate(-50%, -50%)' }}
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 3 + i, repeat: Infinity, ease: 'easeInOut', delay: i * 0.5 }}
+                >
+                  <pill.icon size={12} className="text-violet-400" />
+                  {pill.label}
+                </motion.div>
+              );
+            })}
+          </div>
 
           {/* Tagline */}
           <motion.div
@@ -467,32 +472,31 @@ export default function AuthPage() {
             <h2 className="text-2xl font-bold text-white mb-2">
               Understand Code <span className="gradient-text-static">Visually</span>
             </h2>
-            <p className="text-sm text-slate-500 max-w-xs">
+            <p className="text-sm text-slate-500 max-w-xs leading-relaxed">
               AI-powered analysis, interactive flowcharts, and deep insights — all in seconds.
             </p>
           </motion.div>
 
-          {/* Feature pills */}
+          {/* Stats row */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8 }}
-            className="flex flex-wrap justify-center gap-2"
+            className="flex gap-8"
           >
-            {['Flowcharts', 'AI Tutor', 'Complexity', 'Security'].map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs text-slate-400"
-              >
-                {tag}
-              </span>
+            {[
+              { value: '10K+', label: 'Developers' },
+              { value: '50M+', label: 'Lines Analyzed' },
+              { value: '99.9%', label: 'Uptime' },
+            ].map(stat => (
+              <div key={stat.label} className="text-center">
+                <div className="text-xl font-bold text-white">{stat.value}</div>
+                <div className="text-xs text-slate-600 mt-0.5">{stat.label}</div>
+              </div>
             ))}
           </motion.div>
         </div>
       </div>
-
-      {/* Bottom gradient */}
-      <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-20" style={{ height: '120px', background: 'linear-gradient(to top, #0a0a0f, transparent)' }} />
     </div>
   );
 }

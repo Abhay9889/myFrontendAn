@@ -34,6 +34,43 @@ const tabs = [
 export default function ResultsWorkspace() {
   const navigate = useNavigate();
   const { analysisResult, activeTab, setActiveTab, sidebarCollapsed, code } = useAppStore();
+  const [actionMessage, setActionMessage] = useState('');
+
+  const report = analysisResult ? {
+    generatedAt: new Date().toISOString(),
+    code,
+    analysis: analysisResult,
+  } : null;
+
+  const handleExport = () => {
+    if (!report) return;
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'codeflow-analysis.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    setActionMessage('Report downloaded');
+  };
+
+  const handleShare = async () => {
+    if (!report) return;
+    const shareText = analysisResult.summary || 'CodeFlow analysis report';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'CodeFlow Analysis', text: shareText });
+        setActionMessage('Share sheet opened');
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        setActionMessage('Summary copied to clipboard');
+      } else {
+        setActionMessage('Sharing is unavailable in this browser');
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError') setActionMessage('Unable to share this report');
+    }
+  };
 
   // If no results, redirect to dashboard
   if (!analysisResult) {
@@ -90,24 +127,25 @@ export default function ResultsWorkspace() {
           {/* Top bar */}
           <div className="sticky top-0 z-30 border-b border-white/[0.06] bg-bg-primary/80 backdrop-blur-xl">
             <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-3 pl-12 md:pl-0">
+              <div className="flex items-center gap-3 pl-16 md:pl-0">
                 <button 
                   onClick={() => navigate('/dashboard')}
+                  aria-label="Back to dashboard"
                   className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
                 >
                   <ArrowLeft size={18} />
                 </button>
                 <div className="min-w-0">
                   <h1 className="text-base font-semibold text-white sm:text-lg">Analysis Results</h1>
-                  <p className="truncate text-xs text-slate-500">{analysisResult.summary?.slice(0, 60)}...</p>
+                  <p className="truncate text-xs text-slate-500">{analysisResult.summary || 'Analysis complete'}</p>
                 </div>
               </div>
               <div className="hidden items-center gap-2 sm:flex">
-                <button className="btn-secondary py-2 px-4 text-sm">
+                <button onClick={handleShare} className="btn-secondary py-2 px-4 text-sm">
                   <Share2 size={14} />
                   <span>Share</span>
                 </button>
-                <button className="btn-secondary py-2 px-4 text-sm">
+                <button onClick={handleExport} className="btn-secondary py-2 px-4 text-sm">
                   <Download size={14} />
                   <span>Export</span>
                 </button>
@@ -123,6 +161,7 @@ export default function ResultsWorkspace() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
+                    title={tab.label}
                     className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-t-lg px-3 py-2.5 text-xs font-medium transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
                       isActive 
                         ? 'text-white' 
@@ -145,7 +184,7 @@ export default function ResultsWorkspace() {
           </div>
 
           {/* Tab content */}
-          <div className="p-4 sm:p-6">
+          <div className="p-4 sm:p-6 min-w-0 overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -158,6 +197,12 @@ export default function ResultsWorkspace() {
               </motion.div>
             </AnimatePresence>
           </div>
+
+          {actionMessage && (
+            <div className="fixed bottom-5 right-5 z-50 rounded-lg border border-violet-500/30 bg-[#15121f] px-4 py-2 text-sm text-violet-200 shadow-xl">
+              {actionMessage}
+            </div>
+          )}
         </div>
       </main>
     </motion.div>

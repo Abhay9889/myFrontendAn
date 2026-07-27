@@ -168,7 +168,7 @@ export default function Dashboard() {
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-6 rounded-2xl overflow-hidden sm:mb-8 pt-12 md:pt-0"
+              className="mb-6 rounded-2xl overflow-hidden sm:mb-8 pt-16 md:pt-0"
             >
               <div
                 className="relative rounded-2xl p-6 sm:p-8"
@@ -198,14 +198,14 @@ export default function Dashboard() {
                       className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-lg"
                       style={{ background: 'linear-gradient(135deg, #7c3aed, #22d3ee)', boxShadow: '0 4px 20px rgba(124,58,237,0.4)' }}
                     >
-                      {user?.username?.charAt(0)?.toUpperCase() || '✦'}
+                      {(user?.name || user?.username)?.charAt(0)?.toUpperCase() || '✦'}
                     </div>
                     <div>
                       <p className="text-xs font-medium text-violet-300 mb-0.5">Welcome back</p>
-                      <h1 className="text-xl font-bold text-white sm:text-2xl">
+                      <h1 className="text-xl font-bold text-white sm:text-2xl text-safe">
                         Ready to analyze some code?
                       </h1>
-                      <p className="mt-0.5 text-xs text-slate-400 sm:text-sm">
+                      <p className="mt-0.5 text-xs text-slate-400 sm:text-sm text-safe">
                         Paste your code below and get AI-powered insights instantly.
                       </p>
                     </div>
@@ -314,9 +314,8 @@ export default function Dashboard() {
                         </div>
                       </div>
 
-                      {/* Code preview */}
                       <div className="mb-2 rounded-lg bg-white/[0.02] border border-white/[0.04] p-2 overflow-hidden">
-                        <pre className="text-[10px] text-slate-500 font-mono leading-relaxed whitespace-pre-wrap max-h-12 overflow-hidden">
+                        <pre className="text-[10px] text-slate-500 font-mono leading-relaxed whitespace-pre-wrap overflow-hidden" style={{ maxHeight: '3rem', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
                           {entry.code?.substring(0, 120) || 'No code'}
                         </pre>
                       </div>

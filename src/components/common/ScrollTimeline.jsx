@@ -1,155 +1,109 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const SECTIONS = [
-  { id: 'hero', label: 'Home', offset: 0 },
-  { id: 'features', label: 'Features', offset: 0 },
-  { id: 'demo', label: 'Demo', offset: 0 },
-  { id: 'testimonials', label: 'Reviews', offset: 0 },
-  { id: 'pricing', label: 'Pricing', offset: 0 },
-  { id: 'footer', label: 'Contact', offset: 0 },
+  { id: 'hero', label: 'Home' },
+  { id: 'features', label: 'Features' },
+  { id: 'demo', label: 'Demo' },
+  { id: 'testimonials', label: 'Reviews' },
+  { id: 'insights', label: 'Insights' },
+  { id: 'footer', label: 'Contact' },
 ];
 
 export default function ScrollTimeline() {
-  const [scrollPercent, setScrollPercent] = useState(0);
-  const [sectionPositions, setSectionPositions] = useState([]);
+  const [progress, setProgress] = useState(0);
+  const [positions, setPositions] = useState([]);
   const [activeSection, setActiveSection] = useState('hero');
   const [isVisible, setIsVisible] = useState(false);
 
-  // Calculate section positions
   const updatePositions = useCallback(() => {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (docHeight <= 0) return;
-
-    const positions = SECTIONS.map((section) => {
-      const el = document.getElementById(section.id);
-      if (!el) return { ...section, percent: 0 };
-      const rect = el.getBoundingClientRect();
-      const absoluteTop = rect.top + window.scrollY;
-      return {
-        ...section,
-        percent: Math.min((absoluteTop / docHeight) * 100, 100),
-      };
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const nextPositions = SECTIONS.map((section) => {
+      const element = document.getElementById(section.id);
+      const top = element ? element.getBoundingClientRect().top + window.scrollY : 0;
+      return { ...section, position: scrollableHeight > 0 ? Math.min(top / scrollableHeight, 1) : 0 };
     });
-
-    setSectionPositions(positions);
+    setPositions(nextPositions);
   }, []);
 
-  // Handle scroll
-  const handleScroll = useCallback(() => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (docHeight <= 0) return;
-
-    const percent = Math.min((scrollTop / docHeight) * 100, 100);
-    setScrollPercent(percent);
-    setIsVisible(scrollTop > 100);
-
-    // Determine active section
-    for (let i = sectionPositions.length - 1; i >= 0; i--) {
-      const sectionEl = document.getElementById(sectionPositions[i]?.id);
-      if (sectionEl) {
-        const rect = sectionEl.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * 0.4) {
-          setActiveSection(sectionPositions[i].id);
-          break;
-        }
-      }
-    }
-  }, [sectionPositions]);
-
   useEffect(() => {
+    let frame;
+    const update = () => {
+      frame = undefined;
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const nextProgress = scrollableHeight > 0 ? Math.min(window.scrollY / scrollableHeight, 1) : 0;
+      const threshold = window.innerHeight * 0.42;
+      const current = [...SECTIONS].reverse().find(({ id }) => {
+        const element = document.getElementById(id);
+        return element && element.getBoundingClientRect().top <= threshold;
+      });
+
+      setProgress(nextProgress);
+      setIsVisible(window.scrollY > 80);
+      setActiveSection(current?.id ?? 'hero');
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
     updatePositions();
-    // Recalculate on resize
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', updatePositions);
-    // Small delay for DOM to settle
-    const timer = setTimeout(updatePositions, 500);
+    window.addEventListener('load', updatePositions);
+    const observer = new ResizeObserver(updatePositions);
+    observer.observe(document.body);
+
     return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', updatePositions);
-      clearTimeout(timer);
+      window.removeEventListener('load', updatePositions);
+      observer.disconnect();
     };
   }, [updatePositions]);
 
-  useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
-
   const scrollToSection = (sectionId) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Track dimensions
-  const trackTop = 80; // px from top
-  const trackBottom = 40; // px from bottom
-  const trackHeight = `calc(100vh - ${trackTop + trackBottom}px)`;
-
-  // Ball position within the track
-  const ballTop = trackTop + (scrollPercent / 100) * (window.innerHeight - trackTop - trackBottom);
+  const viewportHeight = window.innerHeight;
+  const trackTop = Math.min(Math.max(viewportHeight * 0.14, 112), 150);
+  const trackBottom = 72;
+  const trackLength = viewportHeight - trackTop - trackBottom;
 
   return (
-    <div
-      className="scroll-timeline"
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transition: 'opacity 0.5s ease',
-      }}
-    >
-      {/* Track (background line) */}
-      <div className="scroll-timeline-track">
-        {/* Filled portion */}
-        <div
-          className="scroll-timeline-fill"
-          style={{ height: `${scrollPercent}%` }}
-        />
+    <nav className={`scroll-timeline ${isVisible ? 'is-visible' : ''}`} aria-label="Page sections">
+      <div className="scroll-timeline-header" aria-hidden="true">
+        <span>Explore</span>
+        <strong>{Math.round(progress * 100)}%</strong>
       </div>
 
-      {/* Animated compass/diamond indicator */}
-      <div
-        className="scroll-timeline-indicator"
-        style={{
-          top: `${ballTop}px`,
-        }}
-      >
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" className="scroll-timeline-icon">
-          <path d="M11 1L14.5 7.5L21 11L14.5 14.5L11 21L7.5 14.5L1 11L7.5 7.5L11 1Z" 
-            fill="url(#diamond-grad)" stroke="rgba(167,139,250,0.6)" strokeWidth="1" />
-          <defs>
-            <linearGradient id="diamond-grad" x1="1" y1="1" x2="21" y2="21">
-              <stop offset="0%" stopColor="#a78bfa" />
-              <stop offset="50%" stopColor="#7c3aed" />
-              <stop offset="100%" stopColor="#22d3ee" />
-            </linearGradient>
-          </defs>
-        </svg>
+      <div className="scroll-timeline-rail" aria-hidden="true">
+        <div className="scroll-timeline-fill" style={{ height: `${progress * 100}%` }} />
       </div>
 
-      {/* Section markers */}
-      {sectionPositions.map((section) => {
-        const markerTop = trackTop + (section.percent / 100) * (window.innerHeight - trackTop - trackBottom);
-        const isActive = activeSection === section.id;
+      <div className="scroll-timeline-indicator" style={{ top: `${trackTop + trackLength * progress}px` }} aria-hidden="true">
+        <span />
+      </div>
 
-        return (
-          <div key={section.id}>
-            {/* Marker dot */}
-            <div
-              className={`scroll-timeline-marker ${isActive ? 'active' : ''}`}
-              style={{ top: `${markerTop}px` }}
-            />
-            {/* Label */}
-            <div
-              className={`scroll-timeline-label ${isActive ? 'active' : ''}`}
-              style={{ top: `${markerTop}px` }}
-              onClick={() => scrollToSection(section.id)}
-            >
-              {section.label}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+      <ol className="scroll-timeline-sections">
+        {positions.map((section, index) => {
+          const isActive = activeSection === section.id;
+          return (
+            <li key={section.id} className={isActive ? 'is-active' : ''} style={{ top: `${trackTop + trackLength * section.position}px` }}>
+              <button
+                type="button"
+                onClick={() => scrollToSection(section.id)}
+                aria-current={isActive ? 'location' : undefined}
+                aria-label={`Go to ${section.label}`}
+              >
+                <span className="scroll-timeline-dot" />
+                <span className="scroll-timeline-name"><em>0{index + 1}</em>{section.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }

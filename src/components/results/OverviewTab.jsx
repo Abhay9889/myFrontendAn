@@ -347,7 +347,7 @@ export default function OverviewTab({ data, code }) {
   ];
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto min-w-0">
 
       {/* ════════════════════════════════════════════
           1 · SUMMARY CARD
@@ -373,7 +373,7 @@ export default function OverviewTab({ data, code }) {
               <h2 className="text-lg font-semibold text-white">Analysis Summary</h2>
               <LanguageBadge language={data.language} />
             </div>
-            <p className="text-slate-300 leading-relaxed text-sm">
+            <p className="text-slate-300 leading-relaxed text-sm text-safe">
               {data.summary ?? 'Analysis complete. Explore the tabs for detailed results.'}
             </p>
           </div>
@@ -518,7 +518,7 @@ export default function OverviewTab({ data, code }) {
 
           <div className="pl-1">
             {architecture.split('\n').map((line, i) => (
-              <p key={i} className="text-slate-300 leading-relaxed text-sm mb-1.5">
+              <p key={i} className="text-slate-300 leading-relaxed text-sm mb-1.5 text-safe">
                 {line || '\u00A0'}
               </p>
             ))}

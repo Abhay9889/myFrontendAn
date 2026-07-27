@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Github, Twitter, Linkedin, Youtube } from 'lucide-react';
+import { Github, Twitter, Linkedin, Youtube, Mail, ArrowUpRight, Zap } from 'lucide-react';
 import AnimatedTrishul from '../common/AnimatedTrishul.jsx';
 
 const linkGroups = [
@@ -8,7 +8,7 @@ const linkGroups = [
     title: 'Product',
     links: [
       { label: 'Features', href: '#features', type: 'anchor' },
-      { label: 'Pricing', href: '#pricing', type: 'anchor' },
+      { label: 'Insights', href: '#insights', type: 'anchor' },
       { label: 'Changelog', type: 'soon' },
       { label: 'Integrations', type: 'soon' },
       { label: 'API', type: 'soon' },
@@ -55,54 +55,43 @@ const socials = [
 
 const containerVariants = {
   hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-  },
+  visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
 };
-
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: 'spring', stiffness: 100, damping: 14 },
-  },
+  visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100, damping: 14 } },
 };
 
 function FooterLink({ link }) {
   if (link.type === 'anchor') {
     return (
-      <a
-        href={link.href}
-        className="text-sm text-slate-500 transition-colors duration-200 hover:text-slate-300"
-      >
+      <a href={link.href} className="text-sm transition-colors duration-200"
+        style={{ color: '#64748b' }}
+        onMouseEnter={(e) => e.currentTarget.style.color = '#94a3b8'}
+        onMouseLeave={(e) => e.currentTarget.style.color = '#64748b'}>
         {link.label}
       </a>
     );
   }
-
   if (link.type === 'external') {
     return (
-      <a
-        href={link.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-sm text-slate-500 transition-colors duration-200 hover:text-slate-300"
-      >
+      <a href={link.href} target="_blank" rel="noopener noreferrer"
+        className="text-sm transition-colors duration-200"
+        style={{ color: '#64748b' }}
+        onMouseEnter={(e) => e.currentTarget.style.color = '#94a3b8'}
+        onMouseLeave={(e) => e.currentTarget.style.color = '#64748b'}>
         {link.label}
       </a>
     );
   }
-
-  // "Coming soon" links — still look like links but show tooltip
   return (
-    <span
-      className="group relative cursor-default text-sm text-slate-500 transition-colors duration-200 hover:text-slate-400"
-      title="Coming Soon"
-    >
+    <span className="group relative cursor-default text-sm transition-colors duration-200"
+      style={{ color: '#64748b' }} title="Coming Soon"
+      onMouseEnter={(e) => e.currentTarget.style.color = '#94a3b8'}
+      onMouseLeave={(e) => e.currentTarget.style.color = '#64748b'}>
       {link.label}
-      <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] text-violet-300 opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap border border-violet-500/20 backdrop-blur-sm">
+      <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-md px-2 py-0.5 text-[10px] opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap"
+        style={{ background: 'rgba(124,58,237,0.15)', color: '#c4b5fd', border: '1px solid rgba(124,58,237,0.2)', backdropFilter: 'blur(8px)' }}>
         Coming Soon
       </span>
     </span>
@@ -111,60 +100,97 @@ function FooterLink({ link }) {
 
 export default function Footer() {
   return (
-    <footer className="relative bg-[#0a0a0f]">
-      {/* Glass-style top border */}
-      <div className="h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+    <footer className="relative" style={{ background: '#050508' }}>
+      {/* Top border */}
+      <div className="h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
 
+      {/* ── CTA Banner ── */}
+      <div className="relative overflow-hidden" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        {/* Radial glow */}
+        <div className="pointer-events-none absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(124,58,237,0.1) 0%, transparent 60%)' }} />
+
+        <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ type: 'spring', stiffness: 80 }}
+          >
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wider"
+              style={{ border: '1px solid rgba(124,58,237,0.2)', background: 'rgba(124,58,237,0.08)', color: '#c4b5fd' }}>
+              <Zap className="h-3 w-3" /> Ready to get started?
+            </div>
+
+            <h2 className="mb-5 text-2xl font-bold sm:text-3xl md:text-4xl" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              <span className="bg-gradient-to-r from-violet-400 via-white to-cyan-400 bg-clip-text text-transparent">
+                Start analyzing your code today
+              </span>
+            </h2>
+
+            <p className="mb-8 text-sm text-slate-500">
+              Join 10,000+ engineers who trust CodeFlow for code intelligence
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link to="/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-semibold text-white shadow-lg transition-all"
+                style={{ background: 'linear-gradient(135deg, #7c3aed, #22d3ee)', boxShadow: '0 8px 30px rgba(124,58,237,0.3)' }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(124,58,237,0.45)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 30px rgba(124,58,237,0.3)'; }}>
+                Start for Free <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <a href="mailto:hello@codeflow.ai"
+                className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-semibold transition-all"
+                style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: '#cbd5e1' }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}>
+                <Mail className="h-4 w-4" /> Contact Sales
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* ── Footer Content ── */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: '-40px' }}
-        className="mx-auto max-w-7xl px-4 pt-12 pb-6 sm:px-6 sm:pt-16 sm:pb-8"
+        className="mx-auto max-w-7xl px-4 pt-14 pb-8 sm:px-6"
       >
-        <div className="grid gap-10 sm:gap-12 md:grid-cols-6">
-          {/* Logo & tagline */}
+        <div className="grid gap-10 sm:gap-12 sm:grid-cols-2 md:grid-cols-6">
           <motion.div variants={itemVariants} className="md:col-span-2">
             <Link to="/" className="mb-4 inline-flex items-center gap-2.5">
-              <AnimatedTrishul size={36} />
-              <span className="text-base font-bold tracking-tight text-slate-100 sm:text-lg">
-                Code
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  Flow
-                </span>
+              <AnimatedTrishul size={34} />
+              <span className="text-lg font-bold tracking-tight text-slate-100" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                Code<span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">Flow</span>
               </span>
             </Link>
-            <p className="mt-4 max-w-xs text-xs leading-relaxed text-slate-500 sm:text-sm">
-              Transform complex code into visual, interactive experiences. Built for developers who
-              want to understand code at a deeper level.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-safe" style={{ color: '#64748b' }}>
+              Transform complex code into visual, interactive experiences. Built for developers who want to understand code at a deeper level.
             </p>
 
-            {/* Social icons */}
-            <div className="mt-5 flex gap-2.5 sm:mt-6 sm:gap-3">
+            <div className="mt-6 flex gap-2.5">
               {socials.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.label}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.02] text-slate-500 transition-all duration-200 hover:border-white/[0.12] hover:bg-white/[0.05] hover:text-slate-300 sm:h-9 sm:w-9"
-                >
-                  <social.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-200"
+                  style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)', color: '#64748b' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = '#64748b'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}>
+                  <social.icon className="h-4 w-4" />
                 </a>
               ))}
             </div>
           </motion.div>
 
-          {/* Link columns */}
           {linkGroups.map((group) => (
             <motion.div key={group.title} variants={itemVariants}>
-              <h4 className="mb-3 text-xs font-semibold text-slate-200 sm:mb-4 sm:text-sm">{group.title}</h4>
-              <ul className="space-y-2 sm:space-y-2.5">
+              <h4 className="mb-4 text-sm font-semibold text-slate-300">{group.title}</h4>
+              <ul className="space-y-2.5">
                 {group.links.map((link) => (
-                  <li key={link.label}>
-                    <FooterLink link={link} />
-                  </li>
+                  <li key={link.label}><FooterLink link={link} /></li>
                 ))}
               </ul>
             </motion.div>
@@ -172,20 +198,29 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 sm:mt-16 sm:gap-4 sm:pt-8 md:flex-row">
-          <p className="text-xs text-slate-400 sm:text-sm">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 pt-8 sm:flex-row"
+          style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          <p className="text-sm" style={{ color: '#475569' }}>
             &copy; {new Date().getFullYear()} CodeFlow AI. All rights reserved.
           </p>
-          <div className="flex gap-4 sm:gap-6">
-            <span className="cursor-default text-[10px] text-slate-400 transition-colors hover:text-slate-200 sm:text-xs">
-              Privacy
+          <div className="flex items-center gap-4">
+            {/* Status indicator */}
+            <span className="flex items-center gap-2 text-xs" style={{ color: '#475569' }}>
+              <span className="flex h-2 w-2">
+                <span className="absolute inline-flex h-2 w-2 rounded-full bg-emerald-400 opacity-75" style={{ animation: 'ping 2s infinite' }} />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              All systems operational
             </span>
-            <span className="cursor-default text-[10px] text-slate-400 transition-colors hover:text-slate-200 sm:text-xs">
-              Terms
-            </span>
-            <span className="cursor-default text-[10px] text-slate-400 transition-colors hover:text-slate-200 sm:text-xs">
-              Cookies
-            </span>
+            <span style={{ color: '#1e293b' }}>|</span>
+            {['Privacy', 'Terms', 'Cookies'].map(item => (
+              <span key={item} className="cursor-default text-sm transition-colors"
+                style={{ color: '#475569' }}
+                onMouseEnter={(e) => e.currentTarget.style.color = '#64748b'}
+                onMouseLeave={(e) => e.currentTarget.style.color = '#475569'}>
+                {item}
+              </span>
+            ))}
           </div>
         </div>
       </motion.div>

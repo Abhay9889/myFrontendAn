@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ReactFlow,
   Background,
@@ -244,6 +244,14 @@ function NodeDetailPanel({ node, onClose }) {
 /* ─── main component ─── */
 export default function FlowchartTab({ data }) {
   const [selectedNode, setSelectedNode] = useState(null);
+  const [nodes, setNodes, onNodesChange] = useNodesState(data?.nodes ?? []);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(data?.edges ?? []);
+
+  useEffect(() => {
+    setNodes(data?.nodes ?? []);
+    setEdges(data?.edges ?? []);
+    setSelectedNode(null);
+  }, [data, setEdges, setNodes]);
 
   /* empty state */
   if (!data || !data.nodes || data.nodes.length === 0) {
@@ -255,9 +263,6 @@ export default function FlowchartTab({ data }) {
       </div>
     );
   }
-
-  const [nodes, , onNodesChange] = useNodesState(data.nodes);
-  const [edges, , onEdgesChange] = useEdgesState(data.edges ?? []);
 
   const minimapStyle = useMemo(() => ({
     nodeColor: (n) => {

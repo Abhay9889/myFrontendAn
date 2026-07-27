@@ -18,6 +18,16 @@ const LANGUAGES = [
   { id: 'swift', label: 'Swift', ext: '.swift' },
 ];
 
+const LANGUAGE_BY_EXTENSION = {
+  '.jsx': 'javascript',
+  '.tsx': 'typescript',
+};
+
+const getLanguageFromFileName = (fileName) => {
+  const extension = `.${fileName.split('.').pop()?.toLowerCase() || ''}`;
+  return LANGUAGE_BY_EXTENSION[extension] || LANGUAGES.find((lang) => lang.ext === extension)?.id;
+};
+
 const SAMPLE_CODE = `function findMaxProfit(prices) {
   let minPrice = Infinity;
   let maxProfit = 0;
@@ -61,7 +71,7 @@ function merge(left, right) {
 }`;
 
 export default function CodeInput({ onAnalyze }) {
-  const { code, setCode, language, setLanguage } = useAppStore();
+  const { code, setCode, language, setLanguage, setFileName } = useAppStore();
   const [showLangDropdown, setShowLangDropdown] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [githubUrl, setGithubUrl] = useState('');
@@ -92,10 +102,9 @@ export default function CodeInput({ onAnalyze }) {
       const reader = new FileReader();
       reader.onload = (ev) => {
         setCode(ev.target.result);
-        // Auto-detect language from extension
-        const ext = '.' + file.name.split('.').pop();
-        const lang = LANGUAGES.find(l => l.ext === ext);
-        if (lang) setLanguage(lang.id);
+        setFileName(file.name);
+        const detectedLanguage = getLanguageFromFileName(file.name);
+        if (detectedLanguage) setLanguage(detectedLanguage);
       };
       reader.readAsText(file);
     }
@@ -107,9 +116,9 @@ export default function CodeInput({ onAnalyze }) {
       const reader = new FileReader();
       reader.onload = (ev) => {
         setCode(ev.target.result);
-        const ext = '.' + file.name.split('.').pop();
-        const lang = LANGUAGES.find(l => l.ext === ext);
-        if (lang) setLanguage(lang.id);
+        setFileName(file.name);
+        const detectedLanguage = getLanguageFromFileName(file.name);
+        if (detectedLanguage) setLanguage(detectedLanguage);
       };
       reader.readAsText(file);
     }
@@ -118,13 +127,8 @@ export default function CodeInput({ onAnalyze }) {
   const handleZipUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    // Read the first text file from the zip (basic approach)
-    try {
-      const text = await file.text();
-      setCode(`// Uploaded ZIP: ${file.name}\n// ZIP file support requires server-side extraction.\n// For now, please upload individual code files.\n\n// File size: ${(file.size / 1024).toFixed(1)} KB`);
-    } catch {
-      setCode(`// Could not read ZIP file: ${file.name}`);
-    }
+    setGithubError(`ZIP import is not available yet. Upload an individual source file from ${file.name} instead.`);
+    e.target.value = '';
   };
 
   const handleGithubImport = async () => {
@@ -157,9 +161,9 @@ export default function CodeInput({ onAnalyze }) {
       
       setCode(content);
       // Auto-detect language
-      const ext = '.' + codeFile.name.split('.').pop();
-      const lang = LANGUAGES.find(l => l.ext === ext);
-      if (lang) setLanguage(lang.id);
+      setFileName(codeFile.name);
+      const detectedLanguage = getLanguageFromFileName(codeFile.name);
+      if (detectedLanguage) setLanguage(detectedLanguage);
       
       setGithubUrl('');
     } catch (err) {
